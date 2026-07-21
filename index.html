@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rádio Serenata — Ao Vivo 24h</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#07070a;
+    --black-soft:#0d0d13;
+    --black-card:#121219;
+    --gold:#f4c430;
+    --gold-light:#fde68a;
+    --gold-dark:#a8791f;
+    --cream:#f6efd8;
+    --muted:#c9c2a4;
+    --line: rgba(244,196,48,0.18);
+    --maxw: 1180px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--black);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  h1,h2,h3, .display{
+    font-family:'Bebas Neue', sans-serif;
+    letter-spacing:0.04em;
+    color:var(--gold-light);
+    margin:0;
+  }
+  .serif-italic{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:500;
+  }
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px;}
+  img{max-width:100%; display:block;}
+  button{font-family:inherit; cursor:pointer;}
+
+  /* ---------- background: night sky + moon (signature element) ---------- */
+  .sky{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 900px 500px at 82% -6%, rgba(244,196,48,0.10), transparent 60%),
+      linear-gradient(180deg, #07070a 0%, #0a0a10 40%, #07070a 100%);
+  }
+  #stars{position:fixed; inset:0; z-index:0; pointer-events:none;}
+  .moon{
+    position:fixed;
+    top:8vh; right:8vw;
+    width:220px; height:220px;
+    border-radius:50%;
+    background:radial-gradient(circle at 38% 35%, var(--gold-light), var(--gold) 55%, var(--gold-dark) 100%);
+    box-shadow: -50px 8px 0 4px var(--black), 0 0 90px 10px rgba(244,196,48,0.35);
+    z-index:0; pointer-events:none;
+    opacity:0.85;
+  }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(7,7,10,0.75);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:78px;
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand img{width:44px; height:44px; border-radius:50%;}
+  .brand span{font-family:'Bebas Neue'; font-size:1.5rem; color:var(--gold-light); letter-spacing:0.06em;}
+  .navlinks{display:flex; align-items:center; gap:34px; list-style:none; margin:0; padding:0;}
+  .navlinks a{
+    font-size:0.82rem; text-transform:uppercase; letter-spacing:0.12em;
+    color:var(--muted); position:relative; padding:6px 2px; transition:color .25s;
+  }
+  .navlinks a::before{
+    content:''; position:absolute; left:0; top:-2px;
+    width:6px; height:6px; border-radius:50%;
+    background:var(--gold); opacity:0; transform:scale(0.4);
+    transition:all .25s; box-shadow:0 0 8px 2px rgba(244,196,48,0.6);
+  }
+  .navlinks a:hover, .navlinks a.active{color:var(--gold-light);}
+  .navlinks a.active::before{opacity:1; transform:scale(1);}
+  .onair{
+    display:flex; align-items:center; gap:8px;
+    border:1px solid var(--gold-dark); border-radius:999px;
+    padding:7px 16px; font-size:0.72rem; letter-spacing:0.14em;
+    color:var(--gold-light); text-transform:uppercase;
+  }
+  .dot{width:8px; height:8px; border-radius:50%; background:#ff4d4d; box-shadow:0 0 8px 2px rgba(255,77,77,0.8); animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:0.35;}}
+  .burger{display:none; flex-direction:column; gap:5px; background:none; border:none; padding:8px;}
+  .burger span{width:24px; height:2px; background:var(--gold-light);}
+  .mobile-menu{display:none; flex-direction:column; gap:0; background:var(--black-soft); border-bottom:1px solid var(--line);}
+  .mobile-menu a{padding:16px 28px; border-top:1px solid var(--line); font-size:0.85rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted);}
+
+  @media (max-width:900px){
+    .navlinks, .onair{display:none;}
+    .burger{display:flex;}
+    .mobile-menu.open{display:flex;}
+  }
+
+  section{position:relative; z-index:1;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:92vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding:80px 28px 60px;
+  }
+  .eyebrow{
+    font-size:0.78rem; letter-spacing:0.3em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:18px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow .line{width:34px; height:1px; background:var(--gold-dark);}
+  h1.title{font-size:clamp(3.6rem, 11vw, 8rem); line-height:0.92;}
+  .subtitle{
+    max-width:560px; margin:22px auto 0; font-size:1.3rem; color:var(--muted); line-height:1.5;
+  }
+
+  /* radio dial player */
+  .player-frame{
+    margin-top:46px;
+    width:min(560px, 90vw);
+    padding:26px;
+    border-radius:20px;
+    background:linear-gradient(180deg, var(--black-card), var(--black-soft));
+    border:1px solid var(--line);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.03);
+    position:relative;
+  }
+  .player-frame::before{
+    content:'';
+    position:absolute; inset:-1px; border-radius:20px;
+    border:1px dashed rgba(244,196,48,0.25);
+    pointer-events:none;
+    margin:6px;
+  }
+  .now-playing{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:0.72rem; text-transform:uppercase; letter-spacing:0.16em; color:var(--gold);
+    margin-bottom:14px;
+  }
+  .eq{display:flex; align-items:flex-end; gap:2px; height:12px;}
+  .eq span{width:3px; background:var(--gold); animation:eq 1s infinite ease-in-out;}
+  .eq span:nth-child(1){height:40%; animation-delay:0s;}
+  .eq span:nth-child(2){height:100%; animation-delay:0.2s;}
+  .eq span:nth-child(3){height:65%; animation-delay:0.4s;}
+  .eq span:nth-child(4){height:85%; animation-delay:0.1s;}
+  @keyframes eq{0%,100%{transform:scaleY(0.4);} 50%{transform:scaleY(1);}}
+
+  .player-frame iframe{
+    width:100%; height:90px; border:none; border-radius:10px; display:block;
+  }
+  .player-caption{margin-top:14px; font-size:0.78rem; color:var(--muted);}
+
+  .scrolldown{
+    margin-top:56px; display:flex; flex-direction:column; align-items:center; gap:8px;
+    color:var(--gold-dark); font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase;
+  }
+  .scrolldown .arrow{width:1px; height:34px; background:linear-gradient(var(--gold-dark), transparent); animation:down 1.8s infinite;}
+  @keyframes down{0%{opacity:0.2;} 50%{opacity:1;} 100%{opacity:0.2;}}
+
+  /* ---------- section heading pattern ---------- */
+  .sec-head{text-align:center; margin-bottom:56px;}
+  .sec-head .eyebrow{justify-content:center;}
+  .sec-head h2{font-size:clamp(2.6rem, 6vw, 4rem);}
+  .sec-head p{color:var(--muted); font-size:1.05rem; max-width:520px; margin:14px auto 0;}
+
+  .divider{
+    height:1px; max-width:var(--maxw); margin:0 auto;
+    background:linear-gradient(90deg, transparent, var(--line) 20%, var(--line) 80%, transparent);
+  }
+
+  /* ---------- programação: dial timeline ---------- */
+  .schedule{padding:120px 0;}
+  .timeline{
+    position:relative;
+    max-width:820px; margin:0 auto;
+    padding-left:52px;
+  }
+  .timeline::before{
+    content:''; position:absolute; left:14px; top:6px; bottom:6px; width:2px;
+    background:linear-gradient(var(--gold-dark), var(--line));
+  }
+  .slot{position:relative; padding:0 0 44px 0;}
+  .slot:last-child{padding-bottom:0;}
+  .slot::before{
+    content:''; position:absolute; left:-52px; top:4px;
+    width:14px; height:14px; border-radius:50%;
+    background:var(--black); border:2px solid var(--gold);
+    box-shadow:0 0 0 4px var(--black), 0 0 12px 2px rgba(244,196,48,0.4);
+  }
+  .slot-time{font-size:0.78rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;}
+  .slot-name{font-family:'Bebas Neue'; font-size:1.7rem; color:var(--gold-light); letter-spacing:0.03em;}
+  .slot-desc{color:var(--muted); font-size:0.95rem; margin-top:4px; max-width:520px;}
+
+  /* ---------- locutores ---------- */
+  .hosts{padding:120px 0;}
+  .host-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:26px;
+    max-width:var(--maxw); margin:0 auto;
+  }
+  .host-card{
+    background:var(--black-card); border:1px solid var(--line); border-radius:16px;
+    padding:30px 24px; text-align:center; transition:transform .3s, border-color .3s;
+  }
+  .host-card:hover{transform:translateY(-6px); border-color:var(--gold-dark);}
+  .host-avatar{
+    width:78px; height:78px; margin:0 auto 18px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-light), var(--gold-dark));
+    display:flex; align-items:center; justify-content:center;
+  }
+  .host-avatar svg{width:34px; height:34px;}
+  .host-name{font-family:'Bebas Neue'; font-size:1.5rem; color:var(--gold-light); letter-spacing:0.03em;}
+  .host-time{font-size:0.75rem; color:var(--gold); letter-spacing:0.1em; text-transform:uppercase; margin:6px 0 12px;}
+  .host-bio{font-size:0.9rem; color:var(--muted); line-height:1.5;}
+
+  /* ---------- notícias ---------- */
+  .news{padding:120px 0;}
+  .news-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:26px;
+    max-width:var(--maxw); margin:0 auto;
+  }
+  .news-card{
+    background:var(--black-card); border:1px solid var(--line); border-radius:16px;
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .news-thumb{
+    height:150px; background:linear-gradient(135deg, rgba(244,196,48,0.14), rgba(244,196,48,0.02));
+    display:flex; align-items:center; justify-content:center;
+    border-bottom:1px solid var(--line);
+  }
+  .news-thumb svg{width:44px; height:44px; opacity:0.8;}
+  .news-body{padding:24px;}
+  .news-date{font-size:0.7rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold-dark);}
+  .news-title{font-family:'Bebas Neue'; font-size:1.4rem; color:var(--gold-light); margin:8px 0 10px; letter-spacing:0.02em;}
+  .news-excerpt{font-size:0.9rem; color:var(--muted); line-height:1.55;}
+  .news-link{display:inline-block; margin-top:14px; font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); border-bottom:1px solid var(--gold-dark); padding-bottom:2px;}
+
+  /* ---------- contato ---------- */
+  .contact{padding:120px 0 100px;}
+  .contact-grid{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px;
+    max-width:var(--maxw); margin:0 auto; align-items:start;
+  }
+  form{display:flex; flex-direction:column; gap:16px;}
+  .field{display:flex; flex-direction:column; gap:8px;}
+  label{font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold-dark);}
+  input, textarea{
+    background:var(--black-card); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; color:var(--cream); font-family:'Inter'; font-size:0.95rem;
+  }
+  input:focus, textarea:focus{outline:2px solid var(--gold); outline-offset:1px;}
+  textarea{resize:vertical; min-height:120px;}
+  .send-btn{
+    margin-top:6px; align-self:flex-start;
+    background:var(--gold); color:#0a0a10; border:none;
+    padding:14px 32px; border-radius:999px; font-weight:700; letter-spacing:0.06em;
+    text-transform:uppercase; font-size:0.82rem;
+    transition:background .25s, transform .2s;
+  }
+  .send-btn:hover{background:var(--gold-light); transform:translateY(-2px);}
+
+  .info-card{
+    background:var(--black-card); border:1px solid var(--line); border-radius:16px; padding:32px;
+  }
+  .info-card h3{font-size:1.5rem; margin-bottom:18px;}
+  .info-row{display:flex; gap:12px; margin-bottom:16px; font-size:0.92rem; color:var(--muted);}
+  .info-row svg{width:20px; height:20px; flex-shrink:0; color:var(--gold);}
+  .socials{display:flex; gap:14px; margin-top:22px;}
+  .socials a{
+    width:38px; height:38px; border-radius:50%; border:1px solid var(--gold-dark);
+    display:flex; align-items:center; justify-content:center; transition:background .25s;
+  }
+  .socials a:hover{background:rgba(244,196,48,0.15);}
+  .socials svg{width:16px; height:16px; color:var(--gold-light);}
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--line); padding:40px 28px; text-align:center;
+    color:var(--muted); font-size:0.82rem; position:relative; z-index:1;
+  }
+  footer .brand{justify-content:center; margin-bottom:10px;}
+  footer .brand span{font-size:1.2rem;}
+
+  @media (max-width:900px){
+    .contact-grid{grid-template-columns:1fr;}
+    .moon{width:130px; height:130px; top:4vh; right:4vw;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sky"></div>
+<canvas id="stars"></canvas>
+<div class="moon"></div>
+
+<header>
+  <nav class="wrap">
+    <div class="brand">
+      <img src="logo.png" alt="Rádio Serenata">
+      <span>RÁDIO SERENATA</span>
+    </div>
+    <ul class="navlinks">
+      <li><a href="#inicio" class="nav-link active">Início</a></li>
+      <li><a href="#programacao" class="nav-link">Programação</a></li>
+      <li><a href="#locutores" class="nav-link">Locutores</a></li>
+      <li><a href="#noticias" class="nav-link">Notícias</a></li>
+      <li><a href="#contato" class="nav-link">Contato</a></li>
+    </ul>
+    <div class="onair"><span class="dot"></span> No ar</div>
+    <button class="burger" id="burgerBtn" aria-label="Abrir menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#inicio">Início</a>
+    <a href="#programacao">Programação</a>
+    <a href="#locutores">Locutores</a>
+    <a href="#noticias">Notícias</a>
+    <a href="#contato">Contato</a>
+  </div>
+</header>
+
+<section class="hero" id="inicio">
+  <div class="eyebrow"><span class="line"></span> TRANSMISSÃO AO VIVO · 24 HORAS <span class="line"></span></div>
+  <h1 class="title">RÁDIO<br>SERENATA</h1>
+  <p class="subtitle serif-italic">A trilha sonora das suas noites — bolero, MPB e as raízes do sertanejo, tocando a cada minuto para embalar sua madrugada.</p>
+
+  <div class="player-frame">
+    <div class="now-playing">
+      <div class="eq"><span></span><span></span><span></span><span></span></div>
+      No ar agora · Serenata da Madrugada
+    </div>
+    <iframe src="https://player.srvsh.com.br/player-topo-html5/6736/4c7cf3" allow="autoplay" title="Player Rádio Serenata"></iframe>
+    <div class="player-caption">Toque em play para ouvir a Rádio Serenata ao vivo, direto do seu navegador.</div>
+  </div>
+
+  <div class="scrolldown"><div class="arrow"></div> Role para baixo</div>
+</section>
+
+<div class="divider"></div>
+
+<section class="schedule" id="programacao">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="line"></span> NA FREQUÊNCIA <span class="line"></span></div>
+      <h2>Programação</h2>
+      <p>Um giro completo pelo dia, do primeiro café à última serenata da madrugada.</p>
+    </div>
+    <div class="timeline">
+      <div class="slot">
+        <div class="slot-time">06h — 09h</div>
+        <div class="slot-name">Bom Dia Serenata</div>
+        <div class="slot-desc">Um despertar suave com clássicos românticos para começar o dia com calma.</div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">09h — 12h</div>
+        <div class="slot-name">Manhã Romântica</div>
+        <div class="slot-desc">MPB e boleros para acompanhar a rotina da manhã, com recados ao vivo dos ouvintes.</div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">12h — 14h</div>
+        <div class="slot-name">Serenata do Meio-Dia</div>
+        <div class="slot-desc">Seleção especial para o horário de almoço, com pedidos musicais.</div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">14h — 18h</div>
+        <div class="slot-name">Tarde Bolero</div>
+        <div class="slot-desc">O melhor do bolero e da música romântica latina para a tarde inteira.</div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">18h — 21h</div>
+        <div class="slot-name">Balada das Seis</div>
+        <div class="slot-desc">Sertanejo raiz e clássicos das antigas para fechar o expediente.</div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">21h — 00h</div>
+        <div class="slot-name">Serenata da Noite</div>
+        <div class="slot-desc">Baladas e romances ao luar, com direito a dedicatórias ao vivo.</div>
+      </div>
+      <div class="slot">
+        <div class="slot-time">00h — 06h</div>
+        <div class="slot-name">Madrugada Sem Fim</div>
+        <div class="slot-desc">Companhia para quem trabalha ou não consegue dormir, só música e silêncio entre as canções.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="hosts" id="locutores">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="line"></span> VOZES NO AR <span class="line"></span></div>
+      <h2>Locutores</h2>
+      <p>Quem toca a serenata todos os dias, ao vivo, direto para você.</p>
+    </div>
+    <div class="host-grid">
+      <div class="host-card">
+        <div class="host-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a10" stroke-width="1.6"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v3"/></svg>
+        </div>
+        <div class="host-name">Ricardo Andrade</div>
+        <div class="host-time">Bom Dia Serenata · 06h–09h</div>
+        <div class="host-bio">Voz que acorda a cidade com bom humor e as melhores histórias por trás das canções.</div>
+      </div>
+      <div class="host-card">
+        <div class="host-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a10" stroke-width="1.6"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v3"/></svg>
+        </div>
+        <div class="host-name">Fernanda Lima</div>
+        <div class="host-time">Manhã Romântica · 09h–12h</div>
+        <div class="host-bio">Especialista em MPB, leva ao ar os pedidos e recados dos ouvintes com muito carinho.</div>
+      </div>
+      <div class="host-card">
+        <div class="host-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a10" stroke-width="1.6"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v3"/></svg>
+        </div>
+        <div class="host-name">Carlos Menezes</div>
+        <div class="host-time">Tarde Bolero · 14h–18h</div>
+        <div class="host-bio">Guarda de memória do bolero clássico, conta a história por trás de cada grande sucesso.</div>
+      </div>
+      <div class="host-card">
+        <div class="host-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#0a0a10" stroke-width="1.6"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v3"/></svg>
+        </div>
+        <div class="host-name">Juliana Prado</div>
+        <div class="host-time">Serenata da Noite · 21h–00h</div>
+        <div class="host-bio">Companhia para as noites de quem ama uma boa dedicatória embalada a música romântica.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="news" id="noticias">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="line"></span> ÚLTIMAS DO SERENATA <span class="line"></span></div>
+      <h2>Notícias</h2>
+      <p>Bastidores, novidades e tudo o que acontece na Rádio Serenata.</p>
+    </div>
+    <div class="news-grid">
+      <div class="news-card">
+        <div class="news-thumb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f4c430" stroke-width="1.3"><path d="M9 18V5l12-2v13M9 9l12-2M6 21a3 3 0 100-6 3 3 0 000 6zM18 19a3 3 0 100-6 3 3 0 000 6z"/></svg>
+        </div>
+        <div class="news-body">
+          <div class="news-date">15 de julho, 2026</div>
+          <div class="news-title">Nova playlist de boleros estreia no ar</div>
+          <div class="news-excerpt">Uma seleção inédita de boleros clássicos e raridades entra na programação da Tarde Bolero.</div>
+          <a class="news-link" href="#">Leia mais →</a>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-thumb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f4c430" stroke-width="1.3"><path d="M12 2l2.9 6.3L22 9l-5 5 1.2 7-6.2-3.6L5.8 21 7 14 2 9l7.1-0.7z"/></svg>
+        </div>
+        <div class="news-body">
+          <div class="news-date">2 de julho, 2026</div>
+          <div class="news-title">Serenata celebra mais um ano no ar</div>
+          <div class="news-excerpt">Relembramos a trajetória da rádio e agradecemos a companhia de todos os ouvintes ao longo dos anos.</div>
+          <a class="news-link" href="#">Leia mais →</a>
+        </div>
+      </div>
+      <div class="news-card">
+        <div class="news-thumb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f4c430" stroke-width="1.3"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v3"/></svg>
+        </div>
+        <div class="news-body">
+          <div class="news-date">28 de junho, 2026</div>
+          <div class="news-title">Entrevista especial neste sábado</div>
+          <div class="news-excerpt">A Serenata da Noite recebe um convidado especial para falar sobre os clássicos do sertanejo raiz.</div>
+          <a class="news-link" href="#">Leia mais →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="contact" id="contato">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="line"></span> FALE COM A GENTE <span class="line"></span></div>
+      <h2>Contato</h2>
+      <p>Pedidos musicais, dedicatórias, parcerias ou sugestões — mande sua mensagem.</p>
+    </div>
+    <div class="contact-grid">
+      <form onsubmit="event.preventDefault(); alert('Mensagem enviada! Em breve entraremos em contato.');">
+        <div class="field">
+          <label for="nome">Nome</label>
+          <input id="nome" type="text" placeholder="Seu nome" required>
+        </div>
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" placeholder="seu@email.com" required>
+        </div>
+        <div class="field">
+          <label for="msg">Mensagem</label>
+          <textarea id="msg" placeholder="Escreva sua dedicatória, pedido ou sugestão..." required></textarea>
+        </div>
+        <button class="send-btn" type="submit">Enviar mensagem</button>
+      </form>
+
+      <div class="info-card">
+        <h3>Rádio Serenata</h3>
+        <div class="info-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.68 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.32 1.85.55 2.81.68A2 2 0 0122 16.92z"/></svg>
+          <span>(41) 99999-0000 · WhatsApp</span>
+        </div>
+        <div class="info-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg>
+          <span>contato@radioserenata.com.br</span>
+        </div>
+        <div class="info-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Curitiba, Paraná — transmissão 100% online</span>
+        </div>
+        <div class="socials">
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg></a>
+          <a href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">
+    <img src="logo.png" alt="Rádio Serenata" style="width:34px;height:34px;border-radius:50%;">
+    <span class="display">RÁDIO SERENATA</span>
+  </div>
+  <p>© 2026 Rádio Serenata · Todos os direitos reservados</p>
+</footer>
+
+<script>
+  // twinkling stars canvas
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = document.body.scrollHeight;
+  }
+  function initStars(){
+    stars = [];
+    const count = Math.floor((canvas.width * Math.min(canvas.height, window.innerHeight*2)) / 9000);
+    for(let i=0;i<count;i++){
+      stars.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*Math.min(canvas.height, window.innerHeight*2.2),
+        r: Math.random()*1.4 + 0.3,
+        phase: Math.random()*Math.PI*2,
+        speed: 0.01 + Math.random()*0.02
+      });
+    }
+  }
+  let t = 0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    stars.forEach(s=>{
+      const alpha = 0.35 + 0.65*Math.abs(Math.sin(s.phase + t*s.speed));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(244,196,48,${alpha})`;
+      ctx.fill();
+    });
+    t++;
+    requestAnimationFrame(draw);
+  }
+  resize(); initStars(); draw();
+  window.addEventListener('resize', ()=>{resize(); initStars();});
+
+  // mobile menu
+  const burger = document.getElementById('burgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', ()=> mobileMenu.classList.toggle('open'));
+  mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=> mobileMenu.classList.remove('open')));
+
+  // active nav link on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  function onScroll(){
+    let current = sections[0].id;
+    sections.forEach(sec=>{
+      const rect = sec.getBoundingClientRect();
+      if(rect.top <= 120) current = sec.id;
+    });
+    navLinks.forEach(link=>{
+      link.classList.toggle('active', link.getAttribute('href') === '#'+current);
+    });
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+</script>
+
+</body>
+</html>
